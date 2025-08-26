@@ -3,45 +3,20 @@ import { embedDashboard } from "@superset-ui/embedded-sdk";
 
 export default function SupersetDashboard() {
   const [token, setToken] = useState(null);
-  const [accessToken, setAccessToken] = useState(null);
   const [productLines, setProductLines] = useState([]);
   const [selectedProductLine, setSelectedProductLine] = useState("");
 
   const dashboardId = "e9d81578-ce34-4574-b210-1dd73ac3e3df"; // dashboard UUID
   const datasetId = 24; // dataset ID
 
-  // � Login to Superset
-  const login = async () => {
-    try {
-      const res = await fetch("/api/v1/security/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          username: "admin",
-          password: "admin",
-          provider: "db"
-        }),
-      });
-
-      if (!res.ok) throw new Error(`Login failed ${res.status}`);
-      const data = await res.json();
-      setAccessToken(data.access_token);
-    } catch (err) {
-      console.error("Error logging in:", err);
-    }
-  };
-
-  // �🔑 Fetch guest token from Superset
+  // 🔑 Fetch guest token from Superset
   const fetchGuestToken = async () => {
-    if (!accessToken) return;
     try {
       const res = await fetch("/api/v1/security/guest_token/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken}`,
+          Authorization: `Bearer <YOUR_ACCESS_TOKEN>`,
         },
         body: JSON.stringify({
           user: {
@@ -130,7 +105,6 @@ export default function SupersetDashboard() {
       fetchGuestToken: async () => currentToken,
       dashboardUiConfig: {
         hideTitle: true,
-        hideChartControls: false,
         filters: {
           expanded: true,
         },
@@ -141,14 +115,8 @@ export default function SupersetDashboard() {
 
   // 🔁 Lifecycle hooks
   useEffect(() => {
-    login();
+    fetchGuestToken();
   }, []);
-
-  useEffect(() => {
-    if (accessToken) {
-      fetchGuestToken();
-    }
-  }, [accessToken]);
 
   useEffect(() => {
     if (!token) return;
