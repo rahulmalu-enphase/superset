@@ -6,8 +6,8 @@ export default function SupersetDashboard() {
   const [productLines, setProductLines] = useState([]);
   const [selectedProductLine, setSelectedProductLine] = useState("");
 
-  const dashboardId = "e9d81578-ce34-4574-b210-1dd73ac3e3df"; // dashboard UUID
-  const datasetId = 24; // dataset ID
+  const dashboardId = "0ca85b14-d815-4107-8f5f-adea5e49bc39"; // dashboard UUID
+  const datasetId = 25; // dataset ID
 
   // 🔑 Fetch guest token from Superset
   const fetchGuestToken = async () => {
@@ -20,9 +20,9 @@ export default function SupersetDashboard() {
         },
         body: JSON.stringify({
           user: {
-            username: "Gamma",
-            first_name: "Rahul",
-            last_name: "Malu",
+            username: "embedded",
+            first_name: "Embedded",
+            last_name: "User",
           },
           resources: [
             {
@@ -42,7 +42,7 @@ export default function SupersetDashboard() {
     }
   };
 
-  // 🔍 Fetch product_line values dynamically
+  // 🔍 Fetch compaany_id values dynamically
   const fetchProductLines = async () => {
     try {
       const res = await fetch("/api/v1/chart/data", {
@@ -55,7 +55,7 @@ export default function SupersetDashboard() {
           datasource: { id: datasetId, type: "table" },
           queries: [
             {
-              columns: ["product_line"],
+              columns: ["company_id"],
               row_limit: 1000,
             },
           ],
@@ -67,51 +67,46 @@ export default function SupersetDashboard() {
 
       if (result?.result?.[0]?.data) {
         const uniqueValues = [
-          ...new Set(result.result[0].data.map((row) => row.product_line)),
+          ...new Set(result.result[0].data.map((row) => row.company_id)),
         ];
         setProductLines(uniqueValues);
       }
     } catch (err) {
-      console.error("Error fetching product_line values:", err);
+      console.error("Error fetching company_id values:", err);
     }
   };
 
   // 📦 Embed dashboard with selected filter
   const embedSuperset = (currentToken) => {
-    if (!currentToken) return;
+  if (!currentToken) return;
 
-    const mountPoint = document.getElementById("superset-container");
-    if (mountPoint) {
-      mountPoint.innerHTML = ""; // Clear previous embed
-    }
+  const mountPoint = document.getElementById("superset-container");
+  if (mountPoint) {
+    mountPoint.innerHTML = ""; // Clear previous embed
+  }
 
-    console.log('Selected Product Line:', selectedProductLine);
-    
-    const filters = selectedProductLine 
-      ? {
-          "product_line": {
-            "operator": "IN",
-            "value": [selectedProductLine]
-          }
-        }
-      : {};
-    
-    console.log('Applied Filters:', filters);
-
-    embedDashboard({
-      id: dashboardId,
-      supersetDomain: "http://localhost:8088",
-      mountPoint,
-      fetchGuestToken: async () => currentToken,
-      dashboardUiConfig: {
-        hideTitle: true,
-        filters: {
-          expanded: true,
+  embedDashboard({
+    id: dashboardId,
+    supersetDomain: "https://superset-develop.solargraf.com/",
+    initialFilters:  {
+        company_id: {
+          operator: "IN",
+          value: [selectedProductLine], // dynamically set from your app
         },
       },
-      initialFilters: filters,
-    });
-  };
+    mountPoint,
+    fetchGuestToken: () => currentToken,
+    dashboardUiConfig: { 
+      hideTitle: false,
+      filters: {
+        expanded: true,
+      }
+    },
+  
+    iframeSandboxExtras: ['allow-top-navigation', 'allow-popups-to-escape-sandbox'],
+  });
+};
+
 
   // 🔁 Lifecycle hooks
   useEffect(() => {

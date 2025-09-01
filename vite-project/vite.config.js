@@ -1,6 +1,5 @@
-
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -8,11 +7,11 @@ export default defineConfig({
   server: {
     proxy: {
       // when frontend calls /api → it will be forwarded to backend
-      '/api': {
-        target: 'http://localhost:8088',
+      "/api": {
+        target: "https://superset-develop.solargraf.com/",
         changeOrigin: true,
         secure: false,
       },
     },
   },
-})
+});
