@@ -3,11 +3,10 @@ import { embedDashboard } from "@superset-ui/embedded-sdk";
 
 export default function SupersetDashboard() {
   const [token, setToken] = useState(null);
-  const [productLines, setProductLines] = useState([]);
-  const [selectedProductLine, setSelectedProductLine] = useState("");
+  const [selectedCompanyId, setSelectedCompanyId] = useState("");
 
-  const dashboardId = "0ca85b14-d815-4107-8f5f-adea5e49bc39"; // dashboard UUID
-  const datasetId = 25; // dataset ID
+  const dashboardId = "94fb2ad5-1b16-4a68-abbd-4430d7e2df9c"; // dashboard UUID
+  const datasetId = 26; // dataset ID
 
   // 🔑 Fetch guest token from Superset
   const fetchGuestToken = async () => {
@@ -30,7 +29,12 @@ export default function SupersetDashboard() {
               id: dashboardId,
             },
           ],
-          rls: [],
+          rls: [
+            {
+              clause: "company_id = '1624'",
+              dataset: datasetId
+            }
+          ],
         }),
       });
 
@@ -88,19 +92,10 @@ export default function SupersetDashboard() {
   embedDashboard({
     id: dashboardId,
     supersetDomain: "https://superset-develop.solargraf.com/",
-    initialFilters:  {
-        company_id: {
-          operator: "IN",
-          value: [selectedProductLine], // dynamically set from your app
-        },
-      },
     mountPoint,
     fetchGuestToken: () => currentToken,
     dashboardUiConfig: { 
       hideTitle: false,
-      filters: {
-        expanded: true,
-      }
     },
   
     iframeSandboxExtras: ['allow-top-navigation', 'allow-popups-to-escape-sandbox'],
@@ -117,31 +112,25 @@ export default function SupersetDashboard() {
     if (!token) return;
 
     const run = async () => {
-      await fetchProductLines();
       embedSuperset(token);
     };
 
     run();
-  }, [token, selectedProductLine]);
+  }, [token, selectedCompanyId]);
 
   return (
     <div className="p-6">
       <h2 className="text-xl font-bold mb-4">📊 Superset Dashboard</h2>
 
       <div className="mb-4">
-        <label className="mr-2">Select Product Line:</label>
-        <select
-          value={selectedProductLine}
-          onChange={(e) => setSelectedProductLine(e.target.value)}
+        <label className="mr-2">Enter Company ID:</label>
+        <input
+          type="number"
+          value={selectedCompanyId}
+          onChange={(e) => setSelectedCompanyId(e.target.value)}
+          placeholder="Enter company ID"
           className="border p-2 rounded"
-        >
-          <option value="">All</option>
-          {productLines.map((line, idx) => (
-            <option key={idx} value={line}>
-              {line}
-            </option>
-          ))}
-        </select>
+        />
       </div>
 
       <div
