@@ -29,12 +29,12 @@ export default function SupersetDashboard() {
               id: dashboardId,
             },
           ],
-          rls: [
+          rls: selectedCompanyId?[
             {
-              clause: "company_id = '1624'",
+              clause: `company_id = '${selectedCompanyId}'`,
               dataset: datasetId
             }
-          ],
+          ]:[],
         }),
       });
 
@@ -43,40 +43,6 @@ export default function SupersetDashboard() {
       setToken(data.token);
     } catch (err) {
       console.error("Error fetching guest token:", err);
-    }
-  };
-
-  // 🔍 Fetch compaany_id values dynamically
-  const fetchProductLines = async () => {
-    try {
-      const res = await fetch("/api/v1/chart/data", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          datasource: { id: datasetId, type: "table" },
-          queries: [
-            {
-              columns: ["company_id"],
-              row_limit: 1000,
-            },
-          ],
-        }),
-      });
-
-      if (!res.ok) throw new Error(`Superset error ${res.status}`);
-      const result = await res.json();
-
-      if (result?.result?.[0]?.data) {
-        const uniqueValues = [
-          ...new Set(result.result[0].data.map((row) => row.company_id)),
-        ];
-        setProductLines(uniqueValues);
-      }
-    } catch (err) {
-      console.error("Error fetching company_id values:", err);
     }
   };
 
@@ -94,8 +60,13 @@ export default function SupersetDashboard() {
     supersetDomain: "https://superset-develop.solargraf.com/",
     mountPoint,
     fetchGuestToken: () => currentToken,
-    dashboardUiConfig: { 
+   dashboardUiConfig: { 
       hideTitle: false,
+      hideFilterBar: true,     // Hide the filter bar completely
+      filters: {
+        visible: false,        // Make filters invisible
+        expanded: false,       // Ensure filters are not expanded
+      }
     },
   
     iframeSandboxExtras: ['allow-top-navigation', 'allow-popups-to-escape-sandbox'],
@@ -106,7 +77,7 @@ export default function SupersetDashboard() {
   // 🔁 Lifecycle hooks
   useEffect(() => {
     fetchGuestToken();
-  }, []);
+  }, [selectedCompanyId]);
 
   useEffect(() => {
     if (!token) return;
